@@ -1,7 +1,7 @@
 # Run the same pinned Zensical release locally and in CI.
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
-zensical := "zensical==0.0.65"
+zensical := "zensical==0.1.4"
 python := "3.13"
 # Windows has no system IANA timezone database.
 tzdata := "tzdata==2025.2"

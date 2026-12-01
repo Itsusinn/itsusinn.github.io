@@ -2,7 +2,7 @@
 
 个人技术博客：<https://itsusinn.github.io/>。
 
-参照 [rust-proxy 文档站](https://github.com/rust-proxy/rust-proxy.github.io) 的 Wind 博客，使用 **Zensical 0.0.65** 的原生 `blog`、`rss` 和 `redirects` 功能。首页即博客，文章列表、分页、归档、分类、作者页和阅读时间均由 Zensical 生成，不需要额外安装 MkDocs 插件或维护文章索引。
+参照 [rust-proxy 文档站](https://github.com/rust-proxy/rust-proxy.github.io) 的 Wind 博客，使用 **Zensical 0.1.4** 的原生 `blog`、`rss` 和 `redirects` 功能。首页即博客，文章列表、分页、归档、分类、作者页和阅读时间均由 Zensical 生成，不需要额外安装 MkDocs 插件或维护文章索引。
 
 ## 本地开发
 
@@ -19,8 +19,8 @@ just check   # 构建并检查链接、文章地址、博客视图、搜索索�
 不安装 just 时，可以执行等价命令：
 
 ```sh
-uvx --python 3.13 --with tzdata==2025.2 zensical==0.0.65 serve
-uvx --python 3.13 --with tzdata==2025.2 zensical==0.0.65 build --clean
+uvx --python 3.13 --with tzdata==2025.2 zensical==0.1.4 serve
+uvx --python 3.13 --with tzdata==2025.2 zensical==0.1.4 build --clean
 uv run --no-project --python 3.13 scripts/check_site.py
 ```
 
