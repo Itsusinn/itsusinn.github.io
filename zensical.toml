@@ -52,6 +52,7 @@ toggle = { icon = "lucide/sun", name = "切换到浅色模式" }
 [project.markdown_extensions]
 admonition = {}
 attr_list = {}
+footnotes = {}
 md_in_html = {}
 tables = {}
 toc = { permalink = true, slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } } }
