@@ -10,4 +10,4 @@
 
 ## 订阅
 
-通过 [RSS](https://itsusinn.github.io/index.xml) 订阅新文章。
+通过 [RSS](https://blogs.ihsin.dev/index.xml) 订阅新文章。

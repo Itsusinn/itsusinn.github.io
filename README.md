@@ -1,6 +1,6 @@
 # iHsin的站点
 
-个人技术博客：<https://itsusinn.github.io/>。
+个人技术博客：<https://blogs.ihsin.dev/>。
 
 参照 [rust-proxy 文档站](https://github.com/rust-proxy/rust-proxy.github.io) 的 Wind 博客，使用 **Zensical 0.1.4** 的原生 `blog`、`rss` 和 `redirects` 功能。首页即博客，文章列表、分页、归档、分类、作者页和阅读时间均由 Zensical 生成，不需要额外安装 MkDocs 插件或维护文章索引。
 
@@ -80,7 +80,7 @@ draft: true
 - `/p/java-secure-random/`
 - `/p/linux-tips/`
 
-旧 RSS 地址 `/index.xml` 继续提供全文订阅，只包含文章；`/feed_rss_updated.xml` 提供更新订阅。搜索改用 Zensical 顶部的全文搜索，归档、分类和作者入口由博客侧栏提供。
+[全文 RSS](https://blogs.ihsin.dev/index.xml) 只包含文章，[更新 RSS](https://blogs.ihsin.dev/feed_rss_updated.xml) 提供文章更新。搜索改用 Zensical 顶部的全文搜索，归档、分类和作者入口由博客侧栏提供。
 
 旧 `/archives/`、`/search/`、`/post/` 跳转到博客首页；原来没有正文的 `/support/` 合并到 `/links/`。旧主题的空分类模板、示例社交链接及默认 Disqus 配置已移除。原站没有英文文章，因此不再生成空的英文站点。
 
@@ -106,4 +106,4 @@ draft: true
 - 本仓库推送、PR 和手动运行也会构建应用；PR 不发布。多个发布串行进行，网站构建解析最新的物理模拟提交。
 - 本地 `just serve` / `just check` 显示说明页，不要求安装 Rust。要运行模拟，请在物理模拟仓库执行 `trunk serve --release`。
 
-线上版本可通过 <https://itsusinn.github.io/apps/physics-simulation/version.json> 查询。Pages 使用 GitHub Actions，并在 `github-pages` 环境的分支策略中允许 `master`。
+线上版本可通过 <https://blogs.ihsin.dev/apps/physics-simulation/version.json> 查询。Pages 使用 GitHub Actions，并在 `github-pages` 环境的分支策略中允许 `master`。

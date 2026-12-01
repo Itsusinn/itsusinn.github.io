@@ -12,7 +12,7 @@ from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1] / "site"
-ORIGIN = "https://itsusinn.github.io/"
+ORIGIN = "https://blogs.ihsin.dev/"
 POSTS = {
     "p/linux-tips/": "Linux Tips",
     "p/java-secure-random/": "Java Secure Random",
@@ -65,6 +65,7 @@ def check(physics_simulation_sha=None):
     assert not errors, "\n".join(errors)
 
     home = pages[ROOT / "index.html"]
+    assert home.canonical == ORIGIN, "Incorrect homepage canonical URL"
     assert home.html.index('href="p/linux-tips/"') < home.html.index('href="p/java-secure-random/"'), "Posts must be newest first"
     assert "FileInputStream.readBytes" not in home.html, "Homepage should contain excerpts, not full posts"
     for route, title in POSTS.items():
@@ -88,7 +89,11 @@ def check(physics_simulation_sha=None):
         assert 'http-equiv="refresh"' in page.html
 
     for filename in ("index.xml", "feed_rss_updated.xml"):
-        items = ElementTree.parse(ROOT / filename).findall("./channel/item")
+        feed = ElementTree.parse(ROOT / filename)
+        assert feed.findtext("./channel/link") == ORIGIN, f"Incorrect site URL in {filename}"
+        self_link = feed.find("./channel/{http://www.w3.org/2005/Atom}link[@rel='self']")
+        assert self_link is not None and self_link.get("href") == urljoin(ORIGIN, filename), f"Incorrect feed URL in {filename}"
+        items = feed.findall("./channel/item")
         links = [item.findtext("link") for item in items]
         for route in POSTS:
             assert urljoin(ORIGIN, route) in links, f"Missing post in {filename}: {route}"

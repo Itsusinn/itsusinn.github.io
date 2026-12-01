@@ -1,7 +1,7 @@
 [project]
 site_name = "iHsin的站点"
 site_description = "要让互联网激发批判性思考、有理有据的论证、共享的知识和经得起推敲的真相。"
-site_url = "https://itsusinn.github.io/"
+site_url = "https://blogs.ihsin.dev/"
 site_author = "iHsin"
 docs_dir = "docs"
 site_dir = "site"
@@ -108,5 +108,5 @@ name = "iHsin 的 GitHub"
 
 [[project.extra.social]]
 icon = "lucide/rss"
-link = "https://itsusinn.github.io/index.xml"
+link = "https://blogs.ihsin.dev/index.xml"
 name = "RSS 订阅"
