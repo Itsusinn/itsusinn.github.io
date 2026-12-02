@@ -61,5 +61,5 @@ jstack的thread dump如下
 
 可以看到程序阻塞在了`java.security.SecureRandom`和`java.io.FileInputStream.readBytes`。
 
-看起来我们的 `SecureRandom` 在读取什么文件？如果你了解[类Unix系统](https://zh.wikipedia.org/wiki/%E7%B1%BBUnix%E7%B3%BB%E7%BB%9F)的话就不难猜出这个文件是 [`/dev/random`](https://zh.wikipedia.org/wiki//dev/random)。在GNU Linux上读取 `/dev/random` 这个设备文件就会得到随机的字节(试试 `cat /dev/random`?)。Linux系统会借助用户的鼠标输入、键盘输入、硬盘读取等环境噪声生成随机数。Linux将环境噪声保存在熵池中，使用`cat /proc/sys/kernel/random/entropy_avail`可以查看熵池的大小。显然在服务器环境下这些噪声较为稀少，这就导致了在服务器上 `/dev/random` 随机数生成缓慢。
+看起来我们的 `SecureRandom` 在读取什么文件？如果你了解[类Unix系统](https://zh.wikipedia.org/wiki/%E7%B1%BBUnix%E7%B3%BB%E7%BB%9F)的话就不难猜出这个文件是 [`/dev/random`](https://zh.wikipedia.org/wiki//dev/random)。在GNU Linux上读取 `/dev/random` 这个设备文件就会得到随机的字节(试试 `cat /dev/random`?)。Linux系统会借助用户的鼠标输入、键盘输入、硬盘读取等环境噪声生成随机数。Linux将环境噪声保存在熵池中，使用`cat /proc/sys/kernel/random/entropy_avail`可以查看熵池的大小。在 Linux 5.6 之前，如果可用熵不足，读取 `/dev/random` 的线程可能会阻塞，直到内核收集到足够的熵。
 
