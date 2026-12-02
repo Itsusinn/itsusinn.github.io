@@ -40,9 +40,13 @@ Verus 是一款程序验证器。它能自动检查代码是否符合描述其�
 
 以二分查找为例。假设你实现了一个优化过的算法，用于在有序数组中查找目标值。你可以在规约中要求，代码成功返回下标时，该下标对应的元素必须等于目标值。验证器会检查这一要求对所有可能的输入数组和目标值是否都成立。
 
-传统测试通常只选几个具体数组来运行，因此可能遗漏边界情况。如果目标值恰好在数组末尾，或者根本不在数组里，程序会怎么处理？程序验证的关键是构造一份数学*证明*，说明代码符合规约。Verus 这类*自动化*验证器会处理构造证明的大量细节，开发者负责提供整体思路，例如搭好归纳证明的框架，或给出循环不变式。如今，AI 往往也能承担这部分工作，下文会谈到这一点。
+传统测试通常只选几个具体数组来运行，因此可能遗漏边界情况。如果目标值恰好在数组末尾，或者根本不在数组里，程序会怎么处理？
 
-我们很荣幸成为 Rust 基金会的创始成员之一。Amazon 的许多项目都在使用 Rust，包括为 AWS Lambda 和 AWS Fargate 提供底层支持的 [Firecracker](https://www.amazon.science/tag/firecracker)、我们的无服务器分布式 SQL 数据库，以及 [Nitro 隔离引擎](https://www.amazon.science/blog/ec2s-formally-verified-isolation-engine-provides-mathematical-assurance-of-virtual-machine-isolation)。在 AWS，Nitro 虚拟机监控器管理虚拟机的分配，Nitro 隔离引擎则保障这些虚拟机彼此隔离。Amazon 重视 Rust，也在[自动推理领域积累了十多年经验](https://aws.amazon.com/blogs/security/an-unexpected-discovery-automated-reasoning-often-makes-systems-more-efficient-and-easier-to-maintain/)。在这样的背景下，采用 Verus 为我们的 Rust 代码提供更强的保证也就顺理成章。我们已用 Verus 证明了 Nitro 隔离引擎所用的一些关键原语，以及 Amazon 内部若干关键基础设施组件的正确性。后续文章会详细介绍这些应用。本文先介绍如何用 Verus 验证 Rust 代码。
+程序验证的关键是构造一份数学*证明*，说明代码符合规约。Verus 这类*自动化*验证器会处理构造证明的大量细节，开发者负责提供整体思路，例如搭好归纳证明的框架，或给出循环不变式。如今，AI 往往也能承担这部分工作，下文会谈到这一点。
+
+我们很荣幸成为 Rust 基金会的创始成员之一。Amazon 的许多项目都在使用 Rust，包括为 AWS Lambda 和 AWS Fargate 提供底层支持的 [Firecracker](https://www.amazon.science/tag/firecracker)、我们的无服务器分布式 SQL 数据库，以及 [Nitro 隔离引擎](https://www.amazon.science/blog/ec2s-formally-verified-isolation-engine-provides-mathematical-assurance-of-virtual-machine-isolation)。在 AWS，Nitro 虚拟机监控器管理虚拟机的分配，Nitro 隔离引擎则保障这些虚拟机彼此隔离。
+
+Amazon 重视 Rust，也在[自动推理领域积累了十多年经验](https://aws.amazon.com/blogs/security/an-unexpected-discovery-automated-reasoning-often-makes-systems-more-efficient-and-easier-to-maintain/)。在这样的背景下，采用 Verus 为我们的 Rust 代码提供更强的保证也就顺理成章。我们已用 Verus 证明了 Nitro 隔离引擎所用的一些关键原语，以及 Amazon 内部若干关键基础设施组件的正确性。后续文章会详细介绍这些应用，本文先介绍如何用 Verus 验证 Rust 代码。
 
 ## 用 Verus 验证 Rust 代码 {#verifying-rust-code-with-verus}
 
@@ -73,7 +77,7 @@ Rust 还以“无畏并发”著称。编写至少有一部分时间会并行执
 
 ## 开源生态中的 Verus {#verus-in-the-open-source-ecosystem}
 
-除了 Amazon，许多开源项目也用 Verus 证明了各自关心的性质。下面是几个例子。
+除了 Amazon，许多开源项目也用 Verus 证明了各自关心的性质，下面是几个例子：
 
 - [Vest](https://github.com/secure-foundations/vest) 根据二进制数据格式描述自动生成解析和序列化该格式的 Rust 代码，并同步生成用 Verus 编写的正确性与安全性证明。
 - [Verdict](https://github.com/secure-foundations/verdict) 面向 X.509 公钥密码标准提供可证明正确且安全的证书验证库，并支持自定义验证策略。
