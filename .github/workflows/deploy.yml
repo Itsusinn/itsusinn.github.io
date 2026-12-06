@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       sha: ${{ steps.source.outputs.sha }}
+      cache-hit: ${{ steps.bundle.outputs.cache-hit }}
     steps:
       - name: Resolve physics-simulation source commit
         id: source
@@ -28,15 +29,34 @@ jobs:
           sha=$(gh api repos/Itsusinn/physics-simulation/commits/main --jq .sha)
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Restore the physics-simulation bundle
+        id: bundle
+        uses: actions/cache/restore@v4
+        with:
+          path: physics-simulation-web
+          key: physics-simulation-web-v1-${{ steps.source.outputs.sha }}
+      - name: Upload the cached bundle for the website build
+        if: steps.bundle.outputs.cache-hit == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: physics-simulation-web
+          path: physics-simulation-web/
+          if-no-files-found: error
+          retention-days: 1
 
   physics-simulation:
     needs: source
+    if: needs.source.outputs.cache-hit != 'true'
     uses: Itsusinn/physics-simulation/.github/workflows/build.yml@main
     with:
       ref: ${{ needs.source.outputs.sha }}
 
   build:
     needs: [source, physics-simulation]
+    if: >-
+      !cancelled() && needs.source.result == 'success' &&
+      (needs.physics-simulation.result == 'success' ||
+       (needs.source.outputs.cache-hit == 'true' && needs.physics-simulation.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -48,21 +68,33 @@ jobs:
       - uses: extractions/setup-just@v4
       - name: Build the blog
         run: just build
-      - name: Install the physics-simulation application
+      - name: Download the physics-simulation bundle
         uses: actions/download-artifact@v4
         with:
           name: physics-simulation-web
-          path: site/apps/physics-simulation
+          path: physics-simulation-web
+      - name: Install the physics-simulation application
+        run: |
+          mkdir -p site/apps/physics-simulation
+          cp -a physics-simulation-web/. site/apps/physics-simulation/
       - name: Validate the complete website
         env:
           PHYSICS_SIMULATION_SHA: ${{ needs.source.outputs.sha }}
         run: uv run --no-project --python 3.13 scripts/check_site.py --require-physics-simulation "$PHYSICS_SIMULATION_SHA"
+      - name: Cache the validated physics-simulation bundle
+        if: needs.source.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: physics-simulation-web
+          key: physics-simulation-web-v1-${{ needs.source.outputs.sha }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
-    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

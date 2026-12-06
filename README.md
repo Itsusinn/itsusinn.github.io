@@ -100,10 +100,10 @@ draft: true
 
 旧地址 `/apps/three-body/` 自动跳转到新入口，保留已有书签。
 
-- 网站 CI 解析物理模拟 `main` 的最新提交，并调用其可复用构建工作流，检查代码并编译完整静态产物。
-- 先运行 `just build` 生成博客，再将 `physics-simulation-web` artifact 放入 `site/apps/physics-simulation/`，最后校验博客链接、WASM 文件与 `version.json` 中的提交号。应用或博客失败都不发布。
+- 网站 CI 解析物理模拟 `main` 的最新提交，按提交号复用完整静态产物。首次运行、新提交或缓存已被清理时，调用物理模拟的可复用工作流重新构建。
+- 先运行 `just build` 生成博客，再将 `physics-simulation-web` artifact 放入 `site/apps/physics-simulation/`，最后校验博客链接、WASM 文件与 `version.json` 中的提交号。检查通过后缓存新产物，应用或博客失败都不发布。
 - 物理模拟仓库的 `main` 构建成功后，通过其 `WEBSITE_DEPLOY_TOKEN` secret 即时触发本站 `deploy.yml`；令牌仅需本仓库的 Actions 写权限。本站不需要额外 secret，也不会反向触发物理模拟发布。
-- 本仓库推送、PR 和手动运行也会构建应用；PR 不发布。多个发布串行进行，网站构建解析最新的物理模拟提交。
+- 本仓库推送、PR 和手动运行都会构建和检查网站。PR 不发布，多个发布串行进行。
 - 本地 `just serve` / `just check` 显示说明页，不要求安装 Rust。要运行模拟，请在物理模拟仓库执行 `trunk serve --release`。
 
 线上版本可通过 <https://blogs.ihsin.dev/apps/physics-simulation/version.json> 查询。Pages 使用 GitHub Actions，并在 `github-pages` 环境的分支策略中允许 `master`。

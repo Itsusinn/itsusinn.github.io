@@ -43,6 +43,14 @@ class Page(HTMLParser):
             self.canonical = attributes.get("href")
 
 
+def listing_paths(directory):
+    pages = sorted(
+        (path for path in directory.glob("page/*/index.html") if path.parent.name.isdecimal()),
+        key=lambda path: int(path.parent.name),
+    )
+    return [directory / "index.html", *pages]
+
+
 def check(physics_simulation_sha=None):
     assert ROOT.is_dir(), "Run just build first"
     pages = {path: Page(path) for path in ROOT.rglob("*.html")}
@@ -66,7 +74,15 @@ def check(physics_simulation_sha=None):
 
     home = pages[ROOT / "index.html"]
     assert home.canonical == ORIGIN, "Incorrect homepage canonical URL"
-    assert home.html.index('href="p/linux-tips/"') < home.html.index('href="p/java-secure-random/"'), "Posts must be newest first"
+    listing_links = [
+        urljoin(f"{ORIGIN}{path.relative_to(ROOT).as_posix()}", link)
+        for path in listing_paths(ROOT)
+        for link in pages[path].links
+    ]
+    linux_post = urljoin(ORIGIN, "p/linux-tips/")
+    java_post = urljoin(ORIGIN, "p/java-secure-random/")
+    assert linux_post in listing_links and java_post in listing_links, "Posts missing from blog listings"
+    assert listing_links.index(linux_post) < listing_links.index(java_post), "Posts must be newest first"
     assert "FileInputStream.readBytes" not in home.html, "Homepage should contain excerpts, not full posts"
     for route, title in POSTS.items():
         page = pages[ROOT / route / "index.html"]
@@ -79,9 +95,9 @@ def check(physics_simulation_sha=None):
         "categories/java/": ["Java Secure Random"],
         "author/ihsin/": POSTS.values(),
     }.items():
-        page = pages[ROOT / route / "index.html"]
+        listing = [pages[path] for path in listing_paths(ROOT / route)]
         for title in titles:
-            assert title in page.html, f"Missing {title} in {route}"
+            assert any(title in page.html for page in listing), f"Missing {title} in {route}"
 
     for route, target in {"archives/": "", "search/": "", "post/": "", "support/": "links/", "apps/three-body/": "apps/physics-simulation/"}.items():
         page = pages[ROOT / route / "index.html"]
